@@ -255,7 +255,7 @@ function Checkout() {
     sessionStorage.removeItem(draftKeyRef.current);
     setDraft({ address: EMPTY_ADDRESS, couponCode: '', paymentMethod: 'COD', idempotency: null, pendingVnpayOrderId: '' });
     toast.success(`Thanh toán thành công đơn hàng #${confirmedOrder.orderCode}!`, { dedupeKey: `vnpay-success:${confirmedOrder._id}` });
-    window.location.assign(`/checkout/payment-result?vnp_TxnRef=${confirmedOrder.orderCode}&vnp_ResponseCode=00&vnp_TransactionStatus=00`);
+    window.location.assign(`/checkout/payment-result?orderId=${encodeURIComponent(confirmedOrder._id)}`);
   };
 
   const handleVNPayCancel = () => {

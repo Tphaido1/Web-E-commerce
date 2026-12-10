@@ -69,7 +69,9 @@ function PaymentResult() {
     setError('');
     setIsRefreshing(false);
     setIsRetryingPayment(false);
-    if (!params.vnp_TxnRef || !params.vnp_SecureHash) {
+    const hasVnpayCallback = Boolean(params.vnp_TxnRef && params.vnp_SecureHash);
+    const fallbackOrderId = params.orderId ? String(params.orderId).trim() : '';
+    if (!hasVnpayCallback && !fallbackOrderId) {
       setError('Thiếu dữ liệu phản hồi VNPay. Không thể xác minh kết quả giao dịch.');
       setIsLoading(false);
       return () => controller.abort();
@@ -77,8 +79,14 @@ function PaymentResult() {
 
     setIsLoading(true);
     setError('');
-    processVNPayReturn(params, { signal: controller.signal })
-      .then((result) => isCurrentRequest(query) && !controller.signal.aborted ? getOrderById(result.orderId, { signal: controller.signal }) : null)
+    const verifyRequest = hasVnpayCallback
+      ? processVNPayReturn(params, { signal: controller.signal })
+        .then((result) => (isCurrentRequest(query) && !controller.signal.aborted
+          ? getOrderById(result.orderId, { signal: controller.signal })
+          : null))
+      : getOrderById(fallbackOrderId, { signal: controller.signal });
+
+    verifyRequest
       .then((currentOrder) => {
         if (currentOrder && isCurrentRequest(query) && !controller.signal.aborted) {
           verifiedQueryRef.current = query;
